@@ -228,7 +228,7 @@ class _MarketState extends State<Market> {
               ), periodName),
           ]),
         ]),
-      ] else if (section == 2)
+      ] else if (section == 2) ...[
         box(c, [
           entries([
             for (int i = 0; i < sectors.length; i++)
@@ -251,6 +251,14 @@ class _MarketState extends State<Market> {
               ),
           ]),
         ]),
+      ] else ...[
+        t('Obligations disponibles', 17, c.ink, 800),
+        box(c, [
+          entries([
+            for (final bond in list) stockRow(c, bond, favorite: true),
+          ]),
+        ], pad: 8),
+      ],
       note(c),
     ], max: 800);
   }
@@ -381,14 +389,6 @@ class _BoardState extends State<Board> {
               ),
           ]),
         ]),
-      ] else ...[
-        t('Obligations disponibles', 17, c.ink, 800),
-        box(c, [
-          entries([
-            for (final bond in list)
-              stockRow(c, bond, favorite: true),
-          ]),
-        ], pad: 8),
       ],
       note(c),
     ]);

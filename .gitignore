@@ -11,3 +11,6 @@ android/app/src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java
 *.keystore
 test/shots/
 .build/
+
+.vercel
+.env*

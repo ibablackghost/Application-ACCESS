@@ -546,6 +546,49 @@ class _WatchState extends State<_Watchlist> {
 
 Widget stockMark(BuildContext c, Stock s, [double size = 38]) {
   final idx = stocks.indexOf(s);
+  final localLogo = 'assets/logos/${s.code.trim()}.png';
+  final domain = switch (s.code) {
+    'SNTS' => 'sonatel.sn',
+    'ORAC' => 'orange.ci',
+    'ABJC' => 'servair.ci',
+    'BOAS' || 'BOAB' || 'BOAC' || 'BOAM' || 'BOAN' || 'BOABF' => 'bank-of-africa.net',
+    'SIBC' => 'sib-ci.com',
+    'BICC' => 'bici.ci',
+    'BICB' => 'biic.bj',
+    'BNBC' => 'bernabe.ci',
+    'CBIBF' => 'coris-bank.com',
+    'ECOC' || 'ETIT' => 'ecobank.com',
+    'SGBC' => 'societegenerale.com',
+    'NSBC' => 'nsiabanque.com',
+    'CIEC' => 'cie.ci',
+    'SODECI' => 'sodeci.ci',
+    'SDSC' => 'aglgroup.com',
+    'BBGC' => 'bridgebankgroup.com',
+    'FTSC' => 'filtisac.com',
+    'LNBB' => 'lnb.bj',
+    'NEIC' => 'nei-ceda.com',
+    'ONTBF' => 'onatel.bf',
+    'ORGT' => 'oragroup.net',
+    'PALC' => 'palmci.ci',
+    'SAFC' => 'safca.ci',
+    'SPHC' => 'saph.ci',
+    'STAC' => 'setao.ci',
+    'CABC' => 'sicable.ci',
+    'SICC' => 'sicor.ci',
+    'STBC' => 'sitab.ci',
+    'SMBC' => 'smb.ci',
+    'SOGC' => 'sogb.ci',
+    'SLBC' => 'solibra.ci',
+    'SCRC' => 'sucrivoire.ci',
+    'TTLC' || 'TTLS' => 'totalenergies.com',
+    'UNLC' => 'unilever.com',
+    'UNXC' => 'uniwax.ci',
+    'NTLC' => 'nestle.com',
+    'SHEC' => 'vivoenergy.com',
+    'CFAC' || 'PRSC' => 'cfao-group.com',
+    'SEMC' => 'crownsiem.com',
+    _ => null,
+  };
   final bg = [
     const Color(0xff087c75),
     const Color(0xfffa7208),
@@ -556,12 +599,43 @@ Widget stockMark(BuildContext c, Stock s, [double size = 38]) {
     const Color(0xff7e5aa8),
   ][idx % 7];
   return ExcludeSemantics(
-    child: Container(
+    child: TweenAnimationBuilder<double>(
+      tween: Tween(begin: .82, end: 1),
+      duration: const Duration(milliseconds: 420),
+      curve: Curves.easeOutBack,
+      builder: (_, scale, child) => Transform.scale(scale: scale, child: child),
+      child: Container(
       alignment: Alignment.center,
       width: size,
       height: size,
       decoration: BoxDecoration(color: bg, shape: BoxShape.circle),
-      child: idx == 0
+      child: domain != null
+          ? ClipOval(
+              child: Image.asset(
+                localLogo,
+                width: size * .72,
+                height: size * .72,
+                fit: BoxFit.contain,
+                errorBuilder: (_, _, _) => domain == null ? t(
+                  s.code.substring(0, math.min(2, s.code.length)),
+                  13,
+                  white,
+                  800,
+                ) : Image.network(
+                  'https://www.google.com/s2/favicons?domain=$domain&sz=128',
+                  width: size * .72,
+                  height: size * .72,
+                  fit: BoxFit.contain,
+                  errorBuilder: (_, _, _) => t(
+                    s.code.substring(0, math.min(2, s.code.length)),
+                    13,
+                    white,
+                    800,
+                  ),
+                ),
+              ),
+            )
+          : idx == 0
           ? const Icon(LucideIcons.radio, size: 22, color: white)
           : t(
               switch (s.code) {
@@ -578,6 +652,7 @@ Widget stockMark(BuildContext c, Stock s, [double size = 38]) {
               white,
               800,
             ),
+      ),
     ),
   );
 }

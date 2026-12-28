@@ -22,9 +22,12 @@ typedef Benchmark = (String, double, double);
 
 class Stock {
   final String code, name;
-  final int sector, price, volume, qty, cost;
-  final double change;
-  const Stock(
+  final int sector;
+  int price, volume, qty, cost;
+  double change;
+  final bool isBond;
+  final String coupon, maturity;
+  Stock(
     this.code,
     this.name,
     this.sector,
@@ -33,6 +36,9 @@ class Stock {
     this.volume, [
     this.qty = 0,
     this.cost = 0,
+    this.isBond = false,
+    this.coupon = '',
+    this.maturity = '',
   ]);
   int get value => qty * price;
   int get gain => qty * (price - cost);
@@ -45,7 +51,7 @@ class Stock {
   int get low30 => (avg * .65).round();
 }
 
-const stocks = [
+final stocks = <Stock>[
   Stock('SNTS', 'Sonatel', 0, 24500, 2.08, 12436, 250, 21800),
   Stock('ORAC', 'Orange CI', 0, 15000, -0.66, 8692, 200, 15800),
   Stock('BOAS', 'BOA Sénégal', 1, 4250, 1.19, 6148, 400, 3900),
@@ -95,6 +101,53 @@ const stocks = [
   Stock('UNLC', 'Unilever CI', 2, 31900, -1.08, 357),
   Stock('UNXC', 'Uniwax CI', 3, 1450, 4.32, 5296),
 ];
+
+const marketSnapshotUrl =
+    'https://www.cgfaccess.com/cgftradeserver/Service.svc/GetMarketSnapshot';
+
+Future<void> refreshMarketSnapshot() async {
+  try {
+    final response = await http.get(Uri.parse(marketSnapshotUrl));
+    if (response.statusCode != 200) return;
+    final data = jsonDecode(response.body) as Map<String, dynamic>;
+    final actions = (data['actionsCotees'] as List? ?? const []);
+    for (final raw in actions) {
+      final item = raw as Map<String, dynamic>;
+      final code = (item['Symbol'] ?? '').toString().trim();
+      Stock? found;
+      for (final stock in stocks) {
+        if (stock.code == code && !stock.isBond) {
+          found = stock;
+          break;
+        }
+      }
+      if (found == null) continue;
+      found.price = double.tryParse('${item['coursCloture']}')?.round() ?? found.price;
+      found.change = double.tryParse('${item['variationP']}') ?? found.change;
+      found.volume = int.tryParse('${item['volume']}') ?? found.volume;
+    }
+    for (final raw in (data['obligations'] as List? ?? const [])) {
+      final item = raw as Map<String, dynamic>;
+      final code = (item['Symbol'] ?? '').toString().trim();
+      if (code.isEmpty || stocks.any((s) => s.code == code)) continue;
+      stocks.add(Stock(
+        code,
+        (item['Nom'] ?? code).toString().trim(),
+        1,
+        double.tryParse('${item['coursJour']}')?.round() ?? 0,
+        0,
+        0,
+        0,
+        0,
+        true,
+        '${item['tauxFacial'] ?? ''}',
+        '${item['dateEcheanece'] ?? ''}',
+      ));
+    }
+  } catch (_) {
+    // Les valeurs embarquées restent disponibles hors connexion.
+  }
+}
 const pending = 'En attente', executed = 'Exécuté', cancelled = 'Annulé';
 
 class Trade {
@@ -108,6 +161,9 @@ class Trade {
 }
 
 class Demo extends ChangeNotifier {
+  Demo() {
+    refreshMarketSnapshot().whenComplete(update);
+  }
   bool dark = false, hidden = false, autoHide = true, unread = true;
   int tab = 0;
   final favorites = {'SNTS', 'BOAS'};

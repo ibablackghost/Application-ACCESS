@@ -3,13 +3,14 @@ part of 'main.dart';
 const tools = ['Top 5', 'Palmarès', 'Ticker', 'Échanges exceptionnels'];
 const sorts = ['Rang', 'Cours', 'Variation', 'Volume', 'Nom'];
 const ranges = ['Toutes', 'Hausses', 'Baisses', 'Favoris'];
-List<Stock> searchStocks(String q, int filter, int sort, Set<String> fav) {
+List<Stock> searchStocks(String q, int filter, int sort, Set<String> fav, {bool bonds = false}) {
   String norm(String s) => s
       .toLowerCase()
       .replaceAll(RegExp('[éèê]'), 'e')
       .replaceAll('ô', 'o')
       .replaceAll('î', 'i');
   final out = stocks
+      .where((s) => s.isBond == bonds)
       .where(
         (s) =>
             norm('${s.name} ${s.code}').contains(norm(q.trim())) &&
@@ -52,7 +53,7 @@ class _MarketState extends State<Market> {
   @override
   Widget build(BuildContext c) {
     final periodName = periods[period];
-    final list = searchStocks(q, filter, sort, c.d.favorites);
+    final list = searchStocks(q, filter, sort, c.d.favorites, bonds: section == 3);
     final sum = stocks.fold<int>(0, (v, s) => v + s.turnover);
     final ups = stocks.where((s) => s.change > 0).length;
     final downs = stocks.where((s) => s.change < 0).length;
@@ -61,7 +62,7 @@ class _MarketState extends State<Market> {
     return scroll(c, [
       tabs(
         c,
-        ['Actions', 'Indices', 'Secteurs'],
+        ['Actions', 'Indices', 'Secteurs', 'Obligations'],
         section,
         (i) => setState(() => section = i),
       ),
@@ -227,7 +228,7 @@ class _MarketState extends State<Market> {
               ), periodName),
           ]),
         ]),
-      ] else
+      ] else if (section == 2)
         box(c, [
           entries([
             for (int i = 0; i < sectors.length; i++)
@@ -380,6 +381,14 @@ class _BoardState extends State<Board> {
               ),
           ]),
         ]),
+      else ...[
+        t('Obligations disponibles', 17, c.ink, 800),
+        box(c, [
+          entries([
+            for (final bond in list)
+              stockRow(c, bond, favorite: true),
+          ]),
+        ], pad: 8),
       ],
       note(c),
     ]);

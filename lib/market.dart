@@ -381,8 +381,7 @@ class _BoardState extends State<Board> {
               ),
           ]),
         ]),
-      ],
-      else ...[
+      ] else ...[
         t('Obligations disponibles', 17, c.ink, 800),
         box(c, [
           entries([

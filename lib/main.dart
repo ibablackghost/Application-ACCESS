@@ -17,6 +17,7 @@ part 'orders.dart';
 part 'account.dart';
 part 'performance.dart';
 part 'cgf_pages.dart';
+part 'login.dart';
 
 void main() => runApp(Access(demo: Demo()));
 
@@ -37,7 +38,7 @@ class Access extends StatelessWidget {
         theme: theme(false),
         darkTheme: theme(true),
         themeMode: demo.dark ? ThemeMode.dark : ThemeMode.light,
-        home: const Shell(),
+        home: LoginPage(demo: demo),
       ),
     ),
   );

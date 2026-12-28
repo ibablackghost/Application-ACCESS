@@ -118,9 +118,8 @@ extension AppContext on BuildContext {
 
 BorderRadius rad([double r = 14]) => BorderRadius.circular(r);
 Widget gap([double n = 12]) => SizedBox(height: n, width: n);
-Widget t(String s, [double size = 14, Color? color, int weight = 700], {TextAlign? align}) => Text(
+Widget t(String s, [double size = 14, Color? color, int weight = 700]) => Text(
   s,
-  textAlign: align,
   style: TextStyle(
     fontSize: size,
     color: color,

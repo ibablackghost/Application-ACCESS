@@ -87,9 +87,9 @@ class _LoginPageState extends State<LoginPage> {
                         children: [
                           Center(child: Image.asset('assets/cgf-access.png', width: 82, height: 82)),
                           gap(14),
-                          t('Bienvenue sur CGF Access', 24, Theme.of(context).colorScheme.onSurface, 800, align: TextAlign.center),
+                          Center(child: t('Bienvenue sur CGF Access', 24, Theme.of(context).colorScheme.onSurface, 800)),
                           gap(6),
-                          t('Votre marché BRVM, simplement.', 14, Theme.of(context).hintColor, 600, align: TextAlign.center),
+                          Center(child: t('Votre marché BRVM, simplement.', 14, Theme.of(context).hintColor, 600)),
                           gap(28),
                           TextField(
                             controller: user,
@@ -126,7 +126,7 @@ class _LoginPageState extends State<LoginPage> {
                             child: loading ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: white)) : t('Se connecter', 15, white, 800),
                           ),
                           gap(16),
-                          t('Mode présentation · données de marché en lecture seule', 11, Theme.of(context).hintColor, 600, align: TextAlign.center),
+                          Center(child: t('Mode présentation · données de marché en lecture seule', 11, Theme.of(context).hintColor, 600)),
                         ],
                       ),
                     ),
